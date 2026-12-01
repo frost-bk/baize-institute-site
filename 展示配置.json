@@ -34,6 +34,7 @@
     ],
     "exchangePhotos": [
       { "file": "exchange-meet-and-greet.jpg", "width": 2160, "height": 2880, "caption": "交流海报与学生分享现场", "alt": "International Meet and Greet 海报与学生进行文化主题展示的拼图" },
+      { "file": "exchange-video-group.jpg", "width": 1280, "height": 721, "caption": "线上交流合照", "alt": "多所高校的师生出现在同一视频会议画面中" },
       { "file": "exchange-online-session.jpg", "width": 2160, "height": 1511, "caption": "师生参加线上交流", "alt": "线上交流中老师和学生通过会议屏幕发言、聆听" }
     ],
     "classroomPhotos": [
