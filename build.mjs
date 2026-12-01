@@ -86,6 +86,20 @@ for (const [id, item] of Object.entries(gallery.items)) {
   if (!/^[a-z0-9-]+$/.test(id) || !assetNames.includes(item.file)) throw Error('图文资料编号或图片不正确：'+id);
 }
 if (gallery.order.some(id=>!Object.hasOwn(gallery.items,id))) throw Error('图文资料顺序包含未知编号。');
+const exchange = config.internationalExchange;
+const exchangePath = 'events/international-exchange/';
+const exchangeSessions = exchange ? [...exchange.sessions].sort((a,b)=>b.date.localeCompare(a.date)) : [];
+if (exchange) {
+  for (const item of [...exchange.exchangePhotos,...exchange.classroomPhotos]) {
+    if (!assetNames.includes(item.file) || !Number.isInteger(item.width) || !Number.isInteger(item.height) || item.width < 1 || item.height < 1) {
+      throw Error('国际交流图片或尺寸不正确：'+item.file);
+    }
+  }
+  const dates = exchangeSessions.map(item=>item.date);
+  if (!dates.length || new Set(dates).size !== dates.length || dates.some(date=>!/^\d{4}-\d{2}-\d{2}$/.test(date))) {
+    throw Error('请使用不同的 YYYY-MM-DD 日期填写国际交流活动。');
+  }
+}
 const school = 'https://www.swupl.edu.cn/';
 
 function page({prefix,title,current,description,body}) {
@@ -152,6 +166,14 @@ const opening = `<section class="hero"><div class="wrap hero-grid">
   <span class="hero-caption"><span class="poster-tag">学术活动 · ${printDate(config.forum.date)}</span><strong>${escape(config.forum.title)}</strong><span class="preview-note">${escape(config.forum.summary)}</span><span class="hero-arrow" aria-hidden="true">↗</span></span>
  </a></figure>` : `<div class="hero-campus"></div>`}
 </div></section>`;
+function exchangePreview(prefix) {
+  if (!exchange) return '';
+  const latest = exchangeSessions[0];
+  return `<a class="exchange-entry" href="${prefix+exchangePath}">
+    <div><p class="eyebrow">国际交流专题</p><h2>${escape(exchange.title)}</h2><p>${escape(latest.summary)}</p></div>
+    <span class="exchange-entry-action">查看专题 <span aria-hidden="true">→</span></span>
+  </a>`;
+}
 const home = opening + `<div class="portal-strip"><nav class="wrap portal-grid" aria-label="快捷入口">
   <a href="news/"><strong>新闻实时</strong><span>研究院动态与白昃要闻</span><i aria-hidden="true">↗</i></a>
   <a href="research/"><strong>科学研究</strong><span>论文、报告与研究进展</span><i aria-hidden="true">↗</i></a>
@@ -160,6 +182,7 @@ const home = opening + `<div class="portal-strip"><nav class="wrap portal-grid" 
 </nav></div><div class="wrap">
  <section class="block home-feature">${caption('IN FOCUS','精选内容')}
   ${selections.length ? `<div class="feature-grid">${selections.map(brief).join('')}</div>` : empty('暂无精选内容。')}</section>
+ ${exchangePreview('')}
  <div class="news-grid block"><section>${caption('LATEST NEWS','新闻实时','news/')}${rows(listFor('news').slice(0,4),'')}</section>
  <section>${caption('NOTICES','重要通知','notices/')}${rows(notice.slice(0,3),'','暂无公开通知。')}</section></div>
  <section class="block directions">${caption('RESEARCH AREAS','研究方向','about/','研究院概况')}
@@ -226,9 +249,41 @@ const galleryDetail = (item) => `<article class="wrap article-shell">
   <div class="actions"><a class="button line" href="../">返回图文资料</a></div>
 </article>`;
 const eventPage = top('学术活动','ACADEMIC EVENTS','回顾研究院参与和组织的公开学术交流。','../')+`<div class="wrap page-body">
+  ${exchangePreview('../')}
   ${feature ? `<article class="event">${cover(feature,'../')}<div><p class="eyebrow">${printDate(config.forum.date)} · ${escape(config.forum.place)}</p><h2>${escape(config.forum.title)}</h2><p>${escape(config.forum.summary)}</p><p class="small">图片来源 ${linkOut(config.forum.source,'复旦大学中国研究院')}</p><div class="actions"><a class="button solid" href="../${articlePath(feature.id)}">查看报道</a></div></div></article>`:''}
   <section class="block">${caption('ANNOUNCEMENTS','会议与通知','../notices/')}${rows(notice,'../','暂无公开会议通知。')}</section>
 </div>`;
+function exchangePhotoSection(id, title, photos) {
+  if (!photos.length) return '';
+  return `<section id="${id}" class="exchange-section">
+    <h2>${title}</h2>
+    <div class="exchange-photos">${photos.map(item=>{
+      const href = '../../assets/'+escape(item.file);
+      return `<figure><a href="${href}" target="_blank" rel="noopener" aria-label="查看大图：${escape(item.caption)}">
+        <img src="${href}" width="${item.width}" height="${item.height}" alt="${escape(item.alt)}" loading="lazy"></a>
+        <figcaption>${escape(item.caption)}</figcaption></figure>`;
+    }).join('')}</div>
+  </section>`;
+}
+function exchangePage() {
+  return `<div class="exchange-hero"><div class="wrap">
+    <p class="crumb"><a href="../../">首页</a> <span>›</span> <a href="../">学术活动</a></p>
+    <p class="eyebrow">INTERNATIONAL EXCHANGE</p>
+    <h1>${escape(exchange.title)}</h1><p class="exchange-deck">${escape(exchange.intro)}</p>
+    <nav class="exchange-dates" aria-label="专题页目录">${exchangeSessions.map(item=>`<a href="#activity-${item.date}"><time datetime="${item.date}">${printDate(item.date)}</time> <span aria-hidden="true">↓</span></a>`).join('')}${exchange.exchangePhotos.length?'<a href="#exchange-photos">交流现场 <span aria-hidden="true">↓</span></a>':''}</nav>
+  </div></div>
+  <div class="wrap page-body exchange-body">
+    <section class="exchange-section"><h2>活动回顾</h2><div class="exchange-timeline">
+      ${exchangeSessions.map(item=>`<article id="activity-${item.date}" class="exchange-session">
+        <time datetime="${item.date}">${printDate(item.date)}</time>
+        <div class="prose"><h3>${escape(item.title)}</h3>${formatBody(item.body || item.summary)}</div>
+      </article>`).join('')}
+    </div></section>
+    ${exchangePhotoSection('exchange-photos','交流现场',exchange.exchangePhotos)}
+    ${exchangePhotoSection('classroom-photos','教学掠影',exchange.classroomPhotos)}
+    <div class="actions"><a class="button line" href="../">返回学术活动</a></div>
+  </div>`;
+}
 function article(x) {
   const prefix='../../';
   const cat=categoryMap[x.category][0];
@@ -253,6 +308,7 @@ const routes = [
   ['about/gallery/index.html',{prefix:'../../',title:'图文资料',current:'about',body:galleryPage}],
   ...Object.entries(gallery.items).map(([id,item])=>[`about/gallery/${id}/index.html`,{prefix:'../../../',title:item.title,current:'about',body:galleryDetail(item)}]),
   ['events/index.html',{prefix:'../',title:'学术活动',current:'events',body:eventPage}],
+  ...(exchange ? [[exchangePath+'index.html',{prefix:'../../',title:exchange.title,current:'events',description:exchange.intro,body:exchangePage()}]] : []),
   ['search/index.html',{prefix:'../',title:'站内搜索',current:'search',body:searchPage}],
   ['404.html',{prefix:basePath,title:'页面未找到',body:`<div class="wrap page-body"><h1>页面未找到</h1><p>请通过导航查找相关栏目。</p><div class="actions"><a class="button solid" href="${basePath}">返回首页</a></div></div>`}],
   ...[...allowedCategories].map(key=>[key+'/index.html',{prefix:'../',title:categoryMap[key][0],current:key==='research-updates'?'research':key,body:sectionPage(key)}]),

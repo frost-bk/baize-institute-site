@@ -15,6 +15,32 @@
     "sspl/index.htm": "commentary/"
   },
   "resourceTopics": {},
+  "internationalExchange": {
+    "title": "Kundu 教授教学与国际交流",
+    "intro": "从课堂教学到国际高校线上交流。本专题记录 Nivedita Das Kundu 教授的教学现场，以及两场跨校交流活动。",
+    "sessions": [
+      {
+        "date": "2026-12-01",
+        "title": "International Meet and Greet",
+        "summary": "西南政法大学、吉尔吉斯斯坦奥什国立大学与乌兹别克斯坦 Vatan University 通过 Zoom 开展线上交流。",
+        "body": "12 月 1 日，乌兹别克斯坦 Vatan University 语言文学系教师和外语与文学专业学生，与吉尔吉斯斯坦奥什国立大学、西南政法大学的代表一起，通过 Zoom 参加了题为“International Meet and Greet”的线上交流。\n\n学生用英语介绍各自国家的文化、教育制度和传统，并相互交流。这场活动为学生提供了练习英语口语、增进跨文化理解的机会。"
+      },
+      {
+        "date": "2026-11-24",
+        "title": "国际高校线上交流",
+        "summary": "11 月 24 日，师生参加了国际高校线上交流。",
+        "body": ""
+      }
+    ],
+    "exchangePhotos": [
+      { "file": "exchange-meet-and-greet.jpg", "width": 2160, "height": 2880, "caption": "交流海报与学生分享现场", "alt": "International Meet and Greet 海报与学生进行文化主题展示的拼图" },
+      { "file": "exchange-online-session.jpg", "width": 2160, "height": 1511, "caption": "师生参加线上交流", "alt": "线上交流中老师和学生通过会议屏幕发言、聆听" }
+    ],
+    "classroomPhotos": [
+      { "file": "exchange-kundu-class.jpg", "width": 1706, "height": 1279, "caption": "Kundu 教授授课", "alt": "Kundu 教授在教室前方讲课，学生在座位上听讲" },
+      { "file": "exchange-kundu-classroom.jpg", "width": 1706, "height": 1279, "caption": "课堂合影", "alt": "Kundu 教授和学生在教室内合影" }
+    ]
+  },
   "gallery": {
     "order": ["spirit-symposium", "theory-study", "rule-of-law", "branch-review", "spirit-symposium", "rule-of-law"],
     "items": {
